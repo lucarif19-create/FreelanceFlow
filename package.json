@@ -3,7 +3,9 @@
   "private": true,
   "version": "1.0.0",
   "type": "module",
-  "engines": { "node": "20.x" },
+  "engines": {
+    "node": "20.x"
+  },
   "scripts": {
     "dev:api": "tsx api/src/server.ts",
     "migrate": "tsx api/src/migrate.ts",
@@ -11,7 +13,8 @@
   },
   "dependencies": {
     "fastify": "^4.28.1",
-    "pg": "^8.12.0"
+    "pg": "^8.12.0",
+    "serverless-http": "^3.2.0"
   },
   "devDependencies": {
     "@types/node": "^20.14.0",
