@@ -57,7 +57,7 @@ cd web && npm install && npm run dev   # :5173
    | `NODE_VERSION` | yes | `20` |
    | `PG_POOL_MAX` | no | `3` (default) |
 
-   Use the pooler host (port 5432), not the direct `db.<ref>.supabase.co` host — serverless functions open many short-lived connections. `?sslmode=require` is optional: the API strips it and sets TLS itself, so either form works.
+   Use the pooler host (port 5432), not the direct `db.<ref>.supabase.co` host — serverless functions open many short-lived connections. Keep `?sslmode=require` on the URL: the function adds `uselibpqcompat=true` so TLS stays on but the managed certificate chain is accepted.
 4. Deploy. `netlify.toml` redirects `/api/*` to the `api` function and everything else to `/index.html` (SPA fallback).
 5. Run the migration once against the hosted database (already applied for the current Supabase project):
    ```bash
