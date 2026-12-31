@@ -1,20 +1,13 @@
 import serverless from 'serverless-http';
 
-// pg >= 8.23 parses sslmode=require out of the connection string into an empty
-// ssl object, which overrides the explicit TLS options in api/src/app.ts and
-// makes the driver verify the managed Postgres certificate chain (Supabase /
-// Neon), failing with SELF_SIGNED_CERT_IN_CHAIN. Strip sslmode before the app
-// builds its pool; app.ts then sets { rejectUnauthorized: false } itself.
-if (process.env.DATABASE_URL) {
-  try {
-    const u = new URL(process.env.DATABASE_URL);
-    if (u.searchParams.has('sslmode')) {
-      u.searchParams.delete('sslmode');
-      process.env.DATABASE_URL = u.toString();
-    }
-  } catch {
-    // not a URL — leave as-is
-  }
+// pg >= 8.23 treats sslmode=require as verify-full, which rejects the managed
+// Postgres certificate chain (Supabase / Neon) with SELF_SIGNED_CERT_IN_CHAIN.
+// uselibpqcompat=true restores libpq semantics: TLS is still required, but the
+// server certificate is not verified against a CA. api/src/app.ts then applies
+// its own { rejectUnauthorized: false } on top.
+if (process.env.DATABASE_URL && !process.env.DATABASE_URL.includes('uselibpqcompat')) {
+  const sep = process.env.DATABASE_URL.includes('?') ? '&' : '?';
+  process.env.DATABASE_URL = `${process.env.DATABASE_URL}${sep}uselibpqcompat=true`;
 }
 
 let sls: any = null;
